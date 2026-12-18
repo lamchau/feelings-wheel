@@ -9,6 +9,7 @@ const files = new Map([
   ['/wheel.mjs', ['wheel.mjs', 'text/javascript']],
   ['/full-wheel.mjs', ['full-wheel.mjs', 'text/javascript']],
   ['/palette.mjs', ['palette.mjs', 'text/javascript']],
+  ['/history.mjs', ['history.mjs', 'text/javascript']],
   ['/locales/en.mjs', ['locales/en.mjs', 'text/javascript']],
 ]);
 const port = Number(process.env.PORT ?? 4173);

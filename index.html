@@ -29,6 +29,7 @@
         <div class="tabs" role="tablist" aria-labelledby="title">
           <button type="button" role="tab" id="explore-tab" aria-controls="explore" aria-selected="true"></button>
           <button type="button" role="tab" id="overview-tab" aria-controls="overview" aria-selected="false" tabindex="-1"></button>
+          <button type="button" role="tab" id="history-tab" aria-controls="history" aria-selected="false" tabindex="-1"></button>
         </div>
         <section id="explore" role="tabpanel" aria-labelledby="explore-tab">
           <div class="trail" id="trail">
@@ -41,7 +42,57 @@
               <p id="description"></p>
             </div>
             <div id="choices" class="column-browser"></div>
-            <button type="button" class="quiet" id="reset" hidden></button>
+            <div class="check-in-actions" id="check-in-actions" hidden>
+              <button type="button" class="quiet save-check-in" id="save-check-in" aria-disabled="false"></button>
+              <button type="button" class="quiet" id="reset"></button>
+            </div>
+            <p id="save-status" role="status"></p>
+          </div>
+        </section>
+        <section id="history" role="tabpanel" aria-labelledby="history-tab" hidden>
+          <h2 id="history-title"></h2>
+          <p id="history-note"></p>
+          <div class="history-tools">
+            <section class="history-section" aria-labelledby="backup-title">
+              <h3 id="backup-title"></h3>
+              <div class="check-in-actions">
+                <button type="button" class="quiet history-export" id="export-history"></button>
+                <button type="button" class="quiet" id="import-history"></button>
+                <input type="file" id="history-file" accept=".json,application/json" hidden>
+              </div>
+              <p id="backup-warning"></p>
+            </section>
+            <section class="history-section" aria-labelledby="manage-history-title">
+              <h3 id="manage-history-title"></h3>
+              <div class="history-retention">
+                <label id="history-limit-label" for="history-limit"></label>
+                <select id="history-limit" aria-describedby="history-limit-hint"></select>
+                <p id="history-limit-hint"></p>
+                <p id="history-limit-status" role="status"></p>
+              </div>
+              <button type="button" class="quiet danger" id="clear-history"></button>
+            </section>
+          </div>
+          <p id="backup-status" role="status"></p>
+          <div class="history-layout">
+            <section class="history-section" aria-labelledby="calendar-month">
+              <div class="calendar-nav">
+                <button type="button" class="quiet" id="calendar-prev"><span aria-hidden="true">&lsaquo;</span></button>
+                <h3 id="calendar-month" aria-live="polite"></h3>
+                <button type="button" class="quiet" id="calendar-next"><span aria-hidden="true">&rsaquo;</span></button>
+              </div>
+              <div id="calendar-days" class="calendar-days" role="group" aria-labelledby="calendar-month"></div>
+              <p id="calendar-hint"></p>
+              <ul class="calendar-palette" id="calendar-palette"></ul>
+            </section>
+            <section class="history-section" aria-labelledby="history-list-title">
+              <div class="history-list-header">
+                <h3 id="history-list-title" tabindex="-1" aria-live="polite"></h3>
+                <button type="button" class="quiet" id="calendar-clear" hidden></button>
+              </div>
+              <p id="history-status"></p>
+              <ol id="check-ins" aria-labelledby="history-list-title" tabindex="0" hidden></ol>
+            </section>
           </div>
         </section>
         <section id="overview" role="tabpanel" aria-labelledby="overview-tab" hidden>
