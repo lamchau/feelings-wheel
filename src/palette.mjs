@@ -21,3 +21,9 @@ const palette = new Map(Object.entries(familyColors).map(([id, rgb]) => {
 export function moodColors(familyId) {
   return palette.get(familyId);
 }
+
+export function applyMoodColors(element, familyId) {
+  const { fill, ink } = moodColors(familyId);
+  element.style.setProperty('--mood-fill', fill);
+  element.style.setProperty('--mood-ink', ink);
+}
