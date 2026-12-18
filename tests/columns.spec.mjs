@@ -115,6 +115,8 @@ test('the columns support keyboard activation and tab navigation without Back', 
   await page.keyboard.press('Tab');
   await expect(page.getByRole('switch', { name: 'Dark mode' })).toBeFocused();
   await page.keyboard.press('Tab');
+  await expect(page.getByRole('link', { name: 'Instructions', exact: true })).toBeFocused();
+  await page.keyboard.press('Tab');
   await expect(page.getByRole('tab', { name: 'Explore' })).toBeFocused();
   await page.keyboard.press('ArrowRight');
   await expect(page.getByRole('tab', { name: 'Full wheel' })).toBeFocused();

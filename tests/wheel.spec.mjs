@@ -1,5 +1,24 @@
 import { expect, test } from '@playwright/test';
 
+test('instructions are linked from the wheel and cite the reference sources', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Instructions', exact: true }).click();
+  await expect(page).toHaveURL(/\/instructions\.html$/);
+  await expect(page.getByRole('heading', { name: 'Instructions', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Try a short check-in' })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Calm's guide/ })).toHaveAttribute(
+    'href', 'https://blog.calm.com/blog/the-feelings-wheel',
+  );
+  await expect(page.getByRole('link', { name: 'The Feeling Wheel', exact: true })).toHaveAttribute(
+    'href', 'https://doi.org/10.1177/036215378201200411',
+  );
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(await page.evaluate(() => innerWidth));
+  await page.getByRole('link', { name: 'Back to Feelings Wheel' }).click();
+  await expect(page.getByRole('tab', { name: 'Explore' })).toBeVisible();
+  await page.getByRole('link', { name: 'Sources', exact: true }).click();
+  await expect(page).toHaveURL(/\/instructions\.html#sources$/);
+});
+
 test('hovering a wheel label saturates its slice', async ({ page, isMobile }) => {
   test.skip(isMobile, 'Requires mouse hover');
   await page.goto('/?tab=full-wheel');
