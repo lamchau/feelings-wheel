@@ -35,6 +35,8 @@ This app is based on [Calm's Feelings Wheel](https://blog.calm.com/blog/the-feel
 
 ## Local development
 
+See [Design](docs/DESIGN.md) for the app's UX, storage, and publishing decisions.
+
 Install Node.js 22.12 or newer and [just](https://just.systems/), then run:
 
 ```sh
