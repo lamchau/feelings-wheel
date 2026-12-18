@@ -10,6 +10,8 @@ The wheel groups words so you have somewhere to start. The groups are suggestion
 
 ## A short check-in
 
+The [Instructions page](https://lamchau.github.io/feelings-wheel/instructions.html) is a standalone guide you can share.
+
 1. **Notice what happened.** Pick a moment and describe it in plain terms: “A friend canceled our plans at the last minute.” If it helps, notice sensations such as a tight jaw or heavy shoulders. Treat them as clues rather than proof of any particular feeling.
 2. **Start broad, then try a more specific word.** Begin with the closest feeling family. Try saying “I feel ___” with a few nearby words. “Angry” might fit at first, and “let down” might describe the experience more closely. Stop at the first useful word. If two fit, keep both.
 3. **Separate the feeling from the story.** “I feel let down” describes your experience. “They don't care about me” is an interpretation. You can take the feeling seriously while leaving room for information you don't have.
@@ -26,7 +28,7 @@ Saving a check-in is optional. Saved check-ins stay in your browser. Exported JS
 
 ## Background and further reading
 
-This app is based on the Calm Feelings Wheel. Dr. Gloria Willcox created the original Feelings Wheel.
+This app is based on [Calm's Feelings Wheel](https://blog.calm.com/blog/the-feelings-wheel). Dr. Gloria Willcox published the [original Feeling Wheel](https://doi.org/10.1177/036215378201200411) in 1982.
 
 - Lieberman et al. (2007), [Putting Feelings Into Words](https://pubmed.ncbi.nlm.nih.gov/17576282/), a laboratory study of affect labeling.
 - Kashdan, Barrett, and McKnight (2015), [Unpacking Emotion Differentiation](https://doi.org/10.1177/0963721414550708), a review of research on distinguishing similar emotions.
