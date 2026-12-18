@@ -1,4 +1,4 @@
-import { findPath } from './wheel.mjs';
+import { findPath, wheelDepth } from './wheel.mjs';
 
 export const historyKey = 'feelings-wheel.history.v1';
 export const historyLimitKey = 'feelings-wheel.history.limit';
@@ -8,11 +8,16 @@ const backupVersion = 1;
 export const maxBackupBytes = 256 * 1024;
 
 function validEntry(entry) {
-  if (!Array.isArray(entry?.path) || entry.path.length !== 3 ||
-      typeof entry.at !== 'string' || !Number.isFinite(Date.parse(entry.at))) return false;
-  if (new Date(entry.at).toISOString() !== entry.at) return false;
+  const { at, path } = entry ?? {};
+  if (!Array.isArray(path) || path.length !== wheelDepth ||
+      typeof at !== 'string' || !Number.isFinite(Date.parse(at))) return false;
+  if (new Date(at).toISOString() !== at) return false;
+  for (const id of path) {
+    if (typeof id !== 'string') return false;
+  }
   try {
-    return findPath(entry.path).at(-1).children.length === 0;
+    findPath(path);
+    return true;
   } catch (error) {
     if (error instanceof RangeError) return false;
     throw error;
@@ -30,13 +35,15 @@ export function setHistoryLimit(storage, limit) {
 }
 
 function newest(entries, limit) {
-  return entries.toSorted((a, b) => Date.parse(b.at) - Date.parse(a.at)).slice(0, limit);
+  return entries.sort((a, b) => Date.parse(b.at) - Date.parse(a.at)).slice(0, limit);
 }
 
 export function readHistory(storage) {
+  const raw = storage.getItem(historyKey);
+  if (raw == null) return [];
   let entries;
   try {
-    entries = JSON.parse(storage.getItem(historyKey) ?? '[]');
+    entries = JSON.parse(raw);
   } catch (error) {
     if (error instanceof SyntaxError) return [];
     throw error;
@@ -44,15 +51,22 @@ export function readHistory(storage) {
   return Array.isArray(entries) ? newest(entries.filter(validEntry), maxHistoryLimit) : [];
 }
 
+function writeHistory(storage, entries) {
+  storage.setItem(historyKey, JSON.stringify(newest(entries, readHistoryLimit(storage))));
+}
+
 export function saveCheckIn(storage, path, now = new Date()) {
   const entry = { at: now.toISOString(), path };
   if (!validEntry(entry)) throw new RangeError('A check-in must have a complete feeling path');
-  const entries = newest([entry, ...readHistory(storage)], readHistoryLimit(storage));
-  storage.setItem(historyKey, JSON.stringify(entries));
+  writeHistory(storage, [entry, ...readHistory(storage)]);
+}
+
+function backupEntry({ at, path }) {
+  return { at, path };
 }
 
 export function exportHistory(storage) {
-  const entries = readHistory(storage).map(({ at, path }) => ({ at, path }));
+  const entries = readHistory(storage).map(backupEntry);
   return JSON.stringify({ version: backupVersion, entries }, null, 2);
 }
 
@@ -62,17 +76,21 @@ export function parseBackup(text) {
       backup.entries.length > maxHistoryLimit || !backup.entries.every(validEntry)) {
     throw new TypeError('Invalid check-in backup');
   }
-  return backup.entries.map(({ at, path }) => ({ at, path }));
+  return backup.entries.map(backupEntry);
+}
+
+function entryId({ at, path }) {
+  return JSON.stringify([at, path]);
 }
 
 export function mergeBackup(storage, entries) {
   const current = readHistory(storage);
-  const seen = new Set(current.map(({ at, path }) => JSON.stringify([at, path])));
-  const additions = entries.filter(({ at, path }) => {
-    const id = JSON.stringify([at, path]);
-    if (seen.has(id)) return false;
+  const seen = new Set(current.map(entryId));
+  entries.forEach((entry) => {
+    const id = entryId(entry);
+    if (seen.has(id)) return;
     seen.add(id);
-    return true;
+    current.push(entry);
   });
-  storage.setItem(historyKey, JSON.stringify(newest([...current, ...additions], readHistoryLimit(storage))));
+  writeHistory(storage, current);
 }
