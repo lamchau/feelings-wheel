@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f7f2ea">
+    <title>Feelings Wheel</title>
+    <script type="module" crossorigin src="./assets/index-CSzRBKGq.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CjDNFP-z.css">
+  </head>
+  <body>
+    <main class="page">
+      <header class="intro">
+        <button type="button" class="theme-switch" id="theme" role="switch" aria-checked="false" aria-labelledby="theme-label">
+          <span class="visually-hidden" id="theme-label"></span>
+          <span class="theme-track" aria-hidden="true">
+            <svg class="theme-thumb" viewBox="0 0 24 24">
+              <path d="M21 13.2A9 9 0 0 1 10.8 3 9 9 0 1 0 21 13.2Z" fill="currentColor"/>
+            </svg>
+          </span>
+        </button>
+        <div class="intro-copy">
+          <p class="eyebrow" id="eyebrow"></p>
+          <h1 id="title">Feelings Wheel</h1>
+          <p id="intro"></p>
+        </div>
+      </header>
+      <div class="panel">
+        <div class="tabs" role="tablist" aria-labelledby="title">
+          <button type="button" role="tab" id="explore-tab" aria-controls="explore" aria-selected="true"></button>
+          <button type="button" role="tab" id="overview-tab" aria-controls="overview" aria-selected="false" tabindex="-1"></button>
+          <button type="button" role="tab" id="history-tab" aria-controls="history" aria-selected="false" tabindex="-1"></button>
+        </div>
+        <section id="explore" role="tabpanel" aria-labelledby="explore-tab">
+          <div class="trail" id="trail">
+            <p id="path"></p>
+          </div>
+          <div class="readout">
+            <div class="feeling-summary" id="feeling-summary">
+              <p class="eyebrow" id="stage"></p>
+              <h2 id="step-title" tabindex="-1"></h2>
+              <p id="description"></p>
+            </div>
+            <div id="choices" class="column-browser"></div>
+            <div class="check-in-actions" id="check-in-actions" hidden>
+              <button type="button" class="quiet save-check-in" id="save-check-in" aria-disabled="false"></button>
+              <button type="button" class="quiet" id="reset"></button>
+            </div>
+            <p id="save-status" role="status"></p>
+          </div>
+        </section>
+        <section id="history" role="tabpanel" aria-labelledby="history-tab" hidden>
+          <h2 id="history-title"></h2>
+          <p id="history-note"></p>
+          <div class="history-tools">
+            <section class="history-section" aria-labelledby="backup-title">
+              <h3 id="backup-title"></h3>
+              <div class="check-in-actions">
+                <button type="button" class="quiet history-export" id="export-history"></button>
+                <button type="button" class="quiet" id="import-history"></button>
+                <input type="file" id="history-file" accept=".json,application/json" hidden>
+              </div>
+              <p id="backup-warning"></p>
+            </section>
+            <section class="history-section" aria-labelledby="manage-history-title">
+              <h3 id="manage-history-title"></h3>
+              <div class="history-retention">
+                <label id="history-limit-label" for="history-limit"></label>
+                <select id="history-limit" aria-describedby="history-limit-hint"></select>
+                <p id="history-limit-hint"></p>
+                <p id="history-limit-status" role="status"></p>
+              </div>
+              <button type="button" class="quiet danger" id="clear-history"></button>
+            </section>
+          </div>
+          <p id="backup-status" role="status"></p>
+          <div class="history-layout">
+            <section class="history-section" aria-labelledby="calendar-month">
+              <div class="calendar-nav">
+                <button type="button" class="quiet" id="calendar-prev"><span aria-hidden="true">&lsaquo;</span></button>
+                <h3 id="calendar-month" aria-live="polite"></h3>
+                <button type="button" class="quiet" id="calendar-next"><span aria-hidden="true">&rsaquo;</span></button>
+              </div>
+              <div id="calendar-days" class="calendar-days" role="group" aria-labelledby="calendar-month"></div>
+              <p id="calendar-hint"></p>
+              <ul class="calendar-palette" id="calendar-palette"></ul>
+            </section>
+            <section class="history-section" aria-labelledby="history-list-title">
+              <div class="history-list-header">
+                <h3 id="history-list-title" tabindex="-1" aria-live="polite"></h3>
+                <button type="button" class="quiet" id="calendar-clear" hidden></button>
+              </div>
+              <p id="history-status"></p>
+              <ol id="check-ins" aria-labelledby="history-list-title" tabindex="0" hidden></ol>
+            </section>
+          </div>
+        </section>
+        <section id="overview" role="tabpanel" aria-labelledby="overview-tab" hidden>
+          <div class="overview-header">
+            <p id="overview-hint"></p>
+            <button type="button" class="quiet" id="zoom" aria-pressed="false" aria-controls="image-view" aria-labelledby="zoom-label">
+              <span class="visually-hidden" id="zoom-label"></span>
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <circle cx="10.5" cy="10.5" r="6.5"/>
+                <path d="m15.1 15.1 4.9 4.9"/>
+              </svg>
+            </button>
+          </div>
+          <div id="image-view" class="image-view" role="region" aria-labelledby="overview-tab" tabindex="0">
+            <svg id="static-wheel" viewBox="-410 -410 820 820" role="img"></svg>
+          </div>
+        </section>
+      </div>
+      <footer id="credit"></footer>
+    </main>
+  </body>
+</html>
