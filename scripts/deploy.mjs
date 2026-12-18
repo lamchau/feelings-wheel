@@ -5,6 +5,7 @@ import { setTimeout } from 'node:timers/promises';
 
 const repository = 'repos/lamchau/feelings-wheel';
 const site = 'https://lamchau.github.io/feelings-wheel/';
+const pagesBranch = 'gh-pages';
 const identity = { name: 'lamchau', email: 'lamchau@users.noreply.github.com' };
 const assetsPattern = /^assets\/[\w-]+\.(?:css|js)$/;
 const allowed = (path) => path === 'index.html' || path === '.nojekyll' || assetsPattern.test(path);
@@ -87,33 +88,25 @@ async function main() {
   if (repo.full_name !== 'lamchau/feelings-wheel' || repo.private || repo.default_branch !== 'main' ||
       !repo.permissions?.admin) throw new Error('Expected admin access to the public lamchau/feelings-wheel repo on main.');
   const pages = api('GET', '/pages', undefined, 404);
-  if (pages && (pages.cname || pages.build_type !== 'legacy' || pages.source?.branch !== 'main' || pages.source?.path !== '/')) {
-    throw new Error('Existing Pages configuration differs from main /.');
+  if (!pages || pages.cname || pages.build_type !== 'legacy' ||
+      pages.source?.branch !== pagesBranch || pages.source?.path !== '/') {
+    throw new Error(`Expected Pages to publish from ${pagesBranch} /.`);
   }
-  const branches = api('GET', '/branches?per_page=1');
-  let head = branches.length ? api('GET', '/git/ref/heads/main').object.sha : null;
+  let head = api('GET', `/git/ref/heads/${pagesBranch}`).object.sha;
   const current = new Map();
-  if (head) {
-    const tree = api('GET', `/git/trees/${head}?recursive=1`);
-    if (tree.truncated) throw new Error('Cannot verify the complete public repository tree.');
-    for (const entry of tree.tree) {
-      if (entry.path === 'assets' && entry.type === 'tree') continue;
-      if (!allowed(entry.path) || entry.type !== 'blob' || entry.mode !== '100644') {
-        throw new Error(`Unexpected content in public repository: ${entry.path}`);
-      }
-      current.set(entry.path, entry.sha);
+  const existing = api('GET', `/git/trees/${head}?recursive=1`);
+  if (existing.truncated) throw new Error('Cannot verify the complete Pages tree.');
+  for (const entry of existing.tree) {
+    if (entry.path === 'assets' && entry.type === 'tree') continue;
+    if (!allowed(entry.path) || entry.type !== 'blob' || entry.mode !== '100644') {
+      throw new Error(`Unexpected content in ${pagesBranch}: ${entry.path}`);
     }
+    current.set(entry.path, entry.sha);
   }
   console.log(`Pages files: ${files.map(({ path }) => path).join(', ')}`);
   if (args.length) return;
 
   if (files.length !== current.size || files.some(({ path, content }) => current.get(path) !== blobHash(content))) {
-    if (!head) {
-      head = api('PUT', '/contents/.nojekyll', {
-        branch: 'main', message: 'chore: initialize static site', content: 'Cg==',
-        author: identity, committer: identity,
-      }).commit.sha;
-    }
     const { sha: tree } = api('POST', '/git/trees', {
       tree: files.map((file) => ({ ...file, mode: '100644', type: 'blob' })),
     });
@@ -121,10 +114,9 @@ async function main() {
       message: 'deploy: publish feelings wheel', tree, parents: [head],
       author: identity, committer: identity,
     });
-    api('PATCH', '/git/refs/heads/main', { sha, force: false });
+    api('PATCH', `/git/refs/heads/${pagesBranch}`, { sha, force: false });
     head = sha;
   }
-  if (!pages) api('POST', '/pages', { build_type: 'legacy', source: { branch: 'main', path: '/' } });
   console.log(`Checking GitHub Pages for ${head}...`);
   await verifySite(files);
   console.log(`Verified ${site}`);
