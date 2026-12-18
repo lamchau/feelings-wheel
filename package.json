@@ -1,8 +1,11 @@
 {
   "name": "feelings-wheel",
   "private": true,
+  "description": "An interactive feelings wheel with private, on-device check-ins.",
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 4173 --strictPort",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
     "start": "node serve.mjs",
     "test": "npm run test:unit && npm run test:browser",
     "test:unit": "node --test tests/wheel.test.mjs",
