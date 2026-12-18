@@ -1,8 +1,10 @@
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readdir, readFile } from 'node:fs/promises';
+import { setTimeout } from 'node:timers/promises';
 
 const repository = 'repos/lamchau/feelings-wheel';
+const site = 'https://lamchau.github.io/feelings-wheel/';
 const identity = { name: 'lamchau', email: 'lamchau@users.noreply.github.com' };
 const assetsPattern = /^assets\/[\w-]+\.(?:css|js)$/;
 const allowed = (path) => path === 'index.html' || path === '.nojekyll' || assetsPattern.test(path);
@@ -50,6 +52,25 @@ async function collectFiles() {
 
 function blobHash(content) {
   return createHash('sha1').update(`blob ${Buffer.byteLength(content)}\0`).update(content).digest('hex');
+}
+
+async function verifySite(files) {
+  const visible = files.filter(({ path }) => path !== '.nojekyll');
+  for (let attempt = 0; attempt < 24; attempt++) {
+    const matches = await Promise.all(visible.map(async ({ path, content }) => {
+      const url = new URL(path === 'index.html' ? './' : path, site);
+      url.searchParams.set('v', blobHash(content));
+      try {
+        const response = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(5000) });
+        return response.ok && (await response.text()) === content;
+      } catch {
+        return false;
+      }
+    }));
+    if (matches.every(Boolean)) return;
+    if (attempt < 23) await setTimeout(5000);
+  }
+  throw new Error(`GitHub Pages is not serving the matching build yet: ${site}`);
 }
 
 async function main() {
@@ -104,7 +125,9 @@ async function main() {
     head = sha;
   }
   if (!pages) api('POST', '/pages', { build_type: 'legacy', source: { branch: 'main', path: '/' } });
-  console.log(`Published ${head} to GitHub Pages: https://lamchau.github.io/feelings-wheel/`);
+  console.log(`Checking GitHub Pages for ${head}...`);
+  await verifySite(files);
+  console.log(`Verified ${site}`);
 }
 
 try {
