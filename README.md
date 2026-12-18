@@ -35,7 +35,7 @@ This app is based on [Calm's Feelings Wheel](https://blog.calm.com/blog/the-feel
 
 ## Local development
 
-See [Design](docs/DESIGN.md) for the app's UX, storage, and publishing decisions.
+See [Design](docs/DESIGN.md) for frontend components, visual styles, and storage.
 
 Install Node.js 22.12 or newer and [just](https://just.systems/), then run:
 
@@ -44,7 +44,7 @@ just setup
 just dev
 ```
 
-Open <http://127.0.0.1:4173/>. Run `just` to list all commands. To run the unit and browser tests:
+Open <http://127.0.0.1:4173/>. Run `just` to list commands. To build and test:
 
 ```sh
 just browser-setup
@@ -53,6 +53,6 @@ just check
 
 ## Publishing
 
-The **Test and deploy** workflow runs unit tests, desktop and mobile Playwright tests, and the production build. Pull requests run checks without publishing. On `main`, the workflow deploys the tested build to GitHub Pages once Actions publishing is enabled.
+The **Test and deploy** workflow runs unit and browser tests and checks the built site at `/feelings-wheel/`. Pushes to `main` deploy to GitHub Pages after the checks pass. Pull requests only run checks.
 
-To switch from branch publishing, select **GitHub Actions** under **Settings → Pages → Build and deployment → Source**, then run **Test and deploy** on `main` from the **Actions** tab. Until the switch, Pages serves `gh-pages` and `just deploy` is the manual publishing path. After the switch, rerun the workflow to redeploy.
+To redeploy the remote `main`, sign in with `gh auth login` and run `just deploy`. It starts the workflow without pushing local changes. Run `just deploy-dry-run` to build and test locally without deploying.

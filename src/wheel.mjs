@@ -1,3 +1,5 @@
+export const wheelDepth = 3;
+
 // Families are ordered clockwise from the top of the reference wheel.
 export const families = [
   ['fearful', [
@@ -65,11 +67,12 @@ export const families = [
   })),
 }));
 
-export function findPath(ids, nodes = families) {
+export function findPath(ids) {
+  let level = families;
   return ids.map((id) => {
-    const node = nodes.find((candidate) => candidate.id === id);
+    const node = level.find((candidate) => candidate.id === id);
     if (!node) throw new RangeError(`Invalid wheel path: ${ids.join(' / ')}`);
-    nodes = node.children;
+    level = node.children;
     return node;
   });
 }
@@ -90,7 +93,9 @@ export function validateLocale(locale, fallback) {
           ![text[0], text[1]].every((value) => typeof value === 'string' && value.trim())) {
         throw new Error(`Missing label or description: ${id}`);
       }
-      if (depth === 3 ? children.length !== 0 : children.length === 0) {
+      const shouldBeLeaf = depth === wheelDepth;
+      const isLeaf = children.length === 0;
+      if (shouldBeLeaf !== isLeaf) {
         throw new Error(`Invalid depth: ${id}`);
       }
       visit(children, depth + 1);

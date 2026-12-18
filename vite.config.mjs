@@ -14,6 +14,7 @@ export default defineConfig({
     },
   },
   server: {
+    port: 4173,
     fs: { deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/*.pdf'] },
   },
 });

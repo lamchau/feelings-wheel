@@ -79,6 +79,22 @@ test('storage failure leaves the feeling visible and saving retryable', async ({
   await expect(page.locator('#step-title')).toHaveText('Betrayed');
 });
 
+test('malformed stored paths do not hide valid history', async ({ page }) => {
+  const valid = { at: '2026-12-17T20:00:00.000Z', path };
+  const malformed = { ...valid, path: [path[0], { toString: null }, path[2]] };
+  await page.addInitScript(({ key, valid, malformed }) => {
+    localStorage.setItem(key, JSON.stringify([null, malformed, valid]));
+  }, { key, valid, malformed });
+  await page.goto('/?tab=history');
+  await expect(checkIns(page)).toHaveCount(1);
+  await expect(checkIns(page).first()).toContainText('Angry / Let down / Betrayed');
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Export JSON' }).click(),
+  ]);
+  expect(JSON.parse(await readFile(await download.path(), 'utf8')).entries).toEqual([valid]);
+});
+
 test('clearing history requires confirmation and removes check-ins without changing preferences', async ({ page }) => {
   const themeKey = 'feelings-wheel.theme';
   await page.clock.setFixedTime(new Date('2026-12-17T20:35:00Z'));

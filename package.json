@@ -3,13 +3,13 @@
   "private": true,
   "description": "An interactive feelings wheel with private, on-device check-ins.",
   "scripts": {
-    "dev": "vite --host 127.0.0.1 --port 4173 --strictPort",
+    "dev": "vite --host 127.0.0.1 --strictPort",
     "build": "vite build",
-    "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
-    "start": "node scripts/serve.mjs",
-    "test": "npm run test:unit && npm run test:browser",
+    "preview": "vite preview --host 127.0.0.1 --strictPort",
+    "test": "npm run test:unit && npm run test:browser && npm run test:pages",
     "test:unit": "node --test tests/wheel.test.mjs",
-    "test:browser": "playwright test"
+    "test:browser": "playwright test",
+    "test:pages": "npm run build && playwright test --config playwright.pages.config.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.57.0",
