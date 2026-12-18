@@ -2,37 +2,62 @@
 
 ## Purpose and scope
 
-The site helps people find words for what they feel and reflect on what might help next. It works on desktop and mobile without an account or a network service for check-ins. It is a tool for reflection, not a diagnostic tool or a substitute for therapy.
+Feelings Wheel helps people name and reflect on feelings. It works on desktop and mobile. Check-ins stay in the browser and require no account. Use the wheel for reflection, not for diagnosis or in place of therapy.
 
-## Browse, reference, and reflect
+## Components
 
-| Surface | Decision and rationale |
+| Surface | Layout and interaction |
 | --- | --- |
-| Explore | Keep the feeling family, feeling, and specific feeling in separate columns that stack on narrow screens. Earlier choices stay visible so users can compare options or change direction without a Back button. Sort each column by its localized labels and include a short definition on each card. |
-| Full wheel | Draw an SVG from the same taxonomy as Explore. Preserve the reference's clockwise order, which differs from Explore's alphabetical order. Provide zoom for legibility instead of enlarging the default view. |
-| History | Show saved entries in a local-time calendar and a separately scrollable list. Mark today even when there are no check-ins. Selecting a logged day filters the list; it does not edit the data. |
-| Instructions | Keep the reflection guide on a standalone page, with examples and citations for Calm's version and Gloria Willcox's original work. A separate page gives people a shareable link without putting a long guide between them and the wheel. |
+| App shell | A header, theme switch, tab panels, and source links. The `tab` query parameter accepts `explore`, `full-wheel`, and `history`. Browser Back and Forward restore the active tab. |
+| Explore | A selection trail and summary sit above 3 columns: family, feeling, and specific feeling. Each column sorts its card buttons by localized label. Previous choices and alternatives stay visible. Save and Start over appear after a specific feeling is selected. |
+| Full wheel | An inline SVG shows the same feelings in the reference's clockwise order. The magnifier enlarges the SVG inside a scroll container. To select a feeling, use Explore. |
+| History | Backup and retention controls sit above a calendar and a scrollable list. The calendar always marks today. Selecting a day with check-ins filters the list without changing stored entries. |
+| Instructions | A standalone guide at `instructions.html`. Keep the `#sources` anchor stable for direct links. |
 
-Tabs can be linked with `?tab=explore`, `?tab=full-wheel`, or `?tab=history`. The app supports keyboard navigation, uses a shared pastel palette for the wheel, cards, and history, and remembers an explicit light or dark theme choice. Hover changes color without shifting the layout or changing the border; keyboard focus and selection remain distinct.
+## Visual language
+
+| Design element | Current rule |
+| --- | --- |
+| Color roles | Use `--paper` for panels, `--image-bg` for inset surfaces, `--line` for separators, and `--muted` for secondary text. Pair `--active` with `--active-ink` for selected tabs and emphasized actions. Reserve the danger style for clearing history. |
+| Feeling colors | `src/palette.mjs` defines `--mood-fill` and `--mood-ink` by family. Reuse the mapping in cards, history, and SVG sectors. Tints can vary by depth; keep text labels so color isn't the only cue. |
+| Typography | Use the system sans-serif stack and `clamp()` for fluid headings. Eyebrow labels are small and uppercase. Card labels are bolder than definitions. The guide caps line length at `72ch`. |
+| Spacing and shape | The shell is at most `66rem` wide. Reuse `--section-padding`, `--radius`, and `--radius-large`. Keep card shadows separate from focus outlines. |
+| Responsive layout | At `40rem` and below, the Explore and History grids stack in DOM order. Keep tabs in 1 row and let labels and action rows wrap. Most primary controls have a `2.75rem` minimum height. |
+
+## Interaction states and accessibility
+
+- **Focus and selection:** Use `:focus-visible` and `--focus` for focus. Use `aria-selected` for tabs and `aria-pressed` for cards and calendar filters. Tabs use roving `tabindex` with Left, Right, Home, and End. Keyboard selection in Explore moves focus to the next column heading or Save.
+- **Hover and touch:** On hover-capable devices, increase the color saturation of the hovered card or SVG sector without changing its size or border. Keep selection clear without hover.
+- **Feedback:** Label native controls and announce save and backup results in status regions. A failed save keeps the selection and allows a retry. A successful save keeps the button focusable with `aria-disabled` and blocks repeat saves for that selection.
+- **Theme and motion:** Follow the system theme until the user picks one. Save their choice when browser storage is available. Check contrast in both themes and honor `prefers-reduced-motion` for the switch.
 
 ## Taxonomy and storage
 
-The taxonomy follows the Calm reference: 7 families, 41 feelings, and 82 specific feelings. Dotted IDs encode the full path so repeated labels can refer to different branches. `src/locales/en.mjs` holds English labels and short definitions; saved check-ins use IDs so changing the display language doesn't change stored entries.
+The Calm taxonomy has 7 families, 41 feelings, and 82 specific feelings. Dotted IDs distinguish repeated labels in different branches. Keep labels and definitions in `src/locales/en.mjs`. Stored paths use IDs, so copy changes don't affect them.
 
-A check-in is saved only after an explicit save. The browser stores its UTC timestamp and 3 IDs; the calendar and list display dates and times in the user's local time zone. The default retention limit is 50, with options for 100, 250, or 500. Lowering the limit leaves existing entries intact until the next save or import, when the newest entries are kept up to the limit.
+Save stores a UTC timestamp and 3 IDs. The calendar and list use local time. The retention limit defaults to 50, with options for 100, 250, or 500. Saves and imports keep the newest entries up to that limit. Changing the limit alone doesn't remove entries.
 
-Version 1 JSON backups can be exported and merged back in. Import validates the format and feeling paths, deduplicates matching timestamps and paths, and applies the current retention limit. Clearing history requires confirmation and leaves preferences intact. Browser data can be cleared, and exported backups contain potentially private information. There is no server-side backup or device sync.
+Version 1 JSON backups contain timestamps and feeling paths. Import validates backups and skips entries with a matching timestamp and path. Clearing history requires confirmation and leaves preferences in place. There is no server backup or device sync.
 
-## Layout and release
+## Frontend architecture
 
 | Path | Responsibility |
 | --- | --- |
-| `src/` | Both HTML pages, shared CSS, application modules, and strings in `src/locales/`. No browser framework. |
-| `scripts/` | Allowlisted local static server. |
-| `.github/workflows/` | Automated checks and GitHub Pages deployment. |
-| `tests/` | Node tests for taxonomy and geometry; Playwright tests for desktop and mobile navigation, interaction, and check-ins. |
-| `docs/` | Project documentation. `docs/reference/` is ignored and keeps local source material out of Git. |
+| `src/index.html`, `src/instructions.html` | Semantic page markup. The app page mounts native ES modules; the guide needs no JavaScript. |
+| `src/app.mjs` | Tab and URL state, theme, and coordination between views. |
+| `src/explore.mjs`, `src/full-wheel.mjs`, `src/history-view.mjs` | Explore state and DOM rendering, SVG geometry and rendering, and calendar/list/backup controls, respectively. |
+| `src/wheel.mjs`, `src/locales/`, `src/palette.mjs` | Shared taxonomy and path validation, localized copy, and family color mappings. |
+| `src/history.mjs` | Local storage and versioned backup validation. No DOM code. |
+| `src/styles.css` | Shared CSS tokens, component styles, and responsive rules. |
 
-Vite builds both pages from `src/` into `dist/`. Relative asset links work under the `/feelings-wheel/` GitHub Pages path. The `main` branch holds the source. `just check` builds and tests the app locally.
+## Making frontend changes
 
-The GitHub Actions workflow checks pull requests and `main`. Only `main` can upload and deploy the build, and the deploy job runs only after the checks succeed. `just deploy` runs the same workflow against the remote `main`; it does not push local changes.
+1. Start with the component and its markup. Give new controls an accessible name, keyboard behavior, and visible interaction states. Keep URL and theme state in the app shell.
+2. Reuse color and spacing tokens. Update the taxonomy and locale together, and preserve stored IDs unless the change includes a migration.
+3. Check desktop and narrow touch layouts with long labels. Test both themes and keyboard navigation. Run `just check` to test the app and both built pages.
+
+## Build and release
+
+Vite builds both pages into `dist/`. Use relative asset links so both pages work at `/feelings-wheel/`.
+
+GitHub Actions tests pull requests and deploys to Pages after checks pass on `main`. Run `just deploy` to redeploy the remote `main` without pushing local changes.
