@@ -8,7 +8,8 @@ const site = 'https://lamchau.github.io/feelings-wheel/';
 const pagesBranch = 'gh-pages';
 const identity = { name: 'lamchau', email: 'lamchau@users.noreply.github.com' };
 const assetsPattern = /^assets\/[\w-]+\.(?:css|js)$/;
-const allowed = (path) => path === 'index.html' || path === '.nojekyll' || assetsPattern.test(path);
+const htmlFiles = ['index.html', 'instructions.html'];
+const allowed = (path) => htmlFiles.includes(path) || path === '.nojekyll' || assetsPattern.test(path);
 
 function api(method, endpoint, body, missingStatus) {
   const args = ['api', '--hostname', 'github.com', '--method', method, `${repository}${endpoint}`];
@@ -28,9 +29,10 @@ async function collectFiles() {
   const dist = new URL('../dist/', import.meta.url);
   const assets = new URL('assets/', dist);
   const root = await readdir(dist, { withFileTypes: true });
-  if (root.length !== 2 || !root.some((entry) => entry.name === 'index.html' && entry.isFile()) ||
+  if (root.length !== htmlFiles.length + 1 ||
+      !htmlFiles.every((page) => root.some((entry) => entry.name === page && entry.isFile())) ||
       !root.some((entry) => entry.name === 'assets' && entry.isDirectory())) {
-    throw new Error('Expected only index.html and bundled assets in dist/.');
+    throw new Error(`Expected only ${htmlFiles.join(', ')} and bundled assets in dist/.`);
   }
   const files = await readdir(assets, { withFileTypes: true });
   const paths = files.map((entry) => {
@@ -43,7 +45,7 @@ async function collectFiles() {
   }
   return [
     { path: '.nojekyll', content: '\n' },
-    ...await Promise.all(['index.html', ...paths.sort()].map(async (path) => {
+    ...await Promise.all([...htmlFiles, ...paths.sort()].map(async (path) => {
       const content = await readFile(new URL(path, dist), 'utf8');
       if (/sourceMappingURL\s*=/.test(content)) throw new Error(`Unexpected source map in ${path}`);
       return { path, content };

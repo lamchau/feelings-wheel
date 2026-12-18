@@ -51,6 +51,8 @@ export default {
     overviewHint: 'Read from the center outward. Each ring gets more specific.',
     imageAlt: 'Feelings wheel with three rings. Use the Explore tab to browse feelings as text.',
     zoom: 'Zoom',
+    instructions: 'Instructions',
+    sources: 'Sources',
     credit: 'Based on the Calm Feelings Wheel. The original Feelings Wheel was created by Dr. Gloria Willcox.',
   },
   feelings: {

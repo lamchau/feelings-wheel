@@ -27,7 +27,7 @@
 [hidden] { display: none !important; }
 body { margin: 0; }
 button { font: inherit; color: inherit; cursor: pointer; }
-button:focus-visible, select:focus-visible, summary:focus-visible, [tabindex="0"]:focus-visible {
+a:focus-visible, button:focus-visible, select:focus-visible, summary:focus-visible, [tabindex="0"]:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
@@ -338,7 +338,25 @@ button.calendar-day:hover, button.calendar-day[aria-pressed="true"] { box-shadow
 }
 .image-view.is-zoomed { max-height: 75vh; }
 .image-view.is-zoomed #static-wheel { --wheel-scale: 1; width: max(150%, 76rem); }
-#credit { margin: .5rem 0 0; color: var(--muted); font-size: .85rem; text-align: center; }
+.credits { margin-top: .5rem; color: var(--muted); font-size: .85rem; text-align: center; }
+.credits p { margin: 0; }
+#instructions-link, .credits a, .instructions a {
+  color: var(--focus);
+  overflow-wrap: anywhere;
+}
+#instructions-link { display: inline-block; margin-top: .25rem; }
+.instructions {
+  max-width: 72ch;
+  margin-inline: auto;
+  padding: clamp(1rem, 4vw, 2rem);
+  line-height: 1.65;
+}
+.instructions h1, .instructions h2 { line-height: 1.2; }
+.instructions h1 { margin-block: 1rem .5rem; }
+.instructions h2 { font-size: 1.25rem; margin-block: 1.5rem .5rem; }
+.instructions p, .instructions ol, .instructions ul { margin-block: .5rem; }
+.instructions ol, .instructions ul { padding-inline-start: 1.5rem; }
+.instructions li + li { margin-top: .5rem; }
 
 @media (max-width: 40rem) {
   .column-browser, .history-tools, .history-layout { grid-template-columns: minmax(0, 1fr); }

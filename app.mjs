@@ -339,6 +339,7 @@ function mount(locale = en) {
     for (const [id, key] of Object.entries({
       eyebrow: 'eyebrow', title: 'title', intro: 'intro', reset: 'reset', 'overview-hint': 'overviewHint',
       'zoom-label': 'zoom', credit: 'credit', 'theme-label': 'darkMode',
+      'instructions-link': 'instructions', 'sources-link': 'sources',
       'history-title': 'historyTitle', 'history-note': 'historyNote',
       'history-limit-label': 'historyLimit', 'history-limit-hint': 'historyLimitHint',
       'save-check-in': 'saveCheckIn',
