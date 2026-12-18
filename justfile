@@ -25,9 +25,9 @@ preview: build
 
 # Build and test the site.
 [group('checks')]
-check: build test
+check: test
 
-# Run unit tests and desktop and mobile browser tests.
+# Run unit tests, browser tests, and a production Pages smoke test.
 [group('checks')]
 test:
     npm test
