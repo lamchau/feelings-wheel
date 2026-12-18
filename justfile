@@ -42,12 +42,11 @@ browser-test:
 browser-setup:
     npx playwright install chromium
 
-# Show which files would be published without changing GitHub.
+# Build and test locally without triggering a deployment.
 [group('release')]
-deploy-dry-run: build
-    node scripts/deploy.mjs --dry-run
+deploy-dry-run: check
 
-# Check the site and publish dist/ to GitHub Pages.
+# Run the GitHub Actions deployment for the current remote main branch.
 [group('release')]
-deploy: check
-    node scripts/deploy.mjs
+deploy:
+    gh workflow run pages.yml --repo lamchau/feelings-wheel --ref main

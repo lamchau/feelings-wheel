@@ -28,10 +28,11 @@ Version 1 JSON backups can be exported and merged back in. Import validates the 
 | Path | Responsibility |
 | --- | --- |
 | `src/` | Both HTML pages, shared CSS, application modules, and strings in `src/locales/`. No browser framework. |
-| `scripts/` | Allowlisted local static server and GitHub Pages deploy command. |
+| `scripts/` | Allowlisted local static server. |
+| `.github/workflows/` | Automated checks and GitHub Pages deployment. |
 | `tests/` | Node tests for taxonomy and geometry; Playwright tests for desktop and mobile navigation, interaction, and check-ins. |
 | `docs/` | Project documentation. `docs/reference/` is ignored and keeps local source material out of Git. |
 
 Vite builds both pages from `src/` into `dist/`. Relative asset links work under the `/feelings-wheel/` GitHub Pages path. The `main` branch holds the source. `just check` builds and tests the app locally.
 
-The GitHub Actions workflow checks pull requests and `main`. Only `main` can upload and deploy the build, and the deploy job runs only after the checks succeed. Until the Pages source switches to GitHub Actions, the existing `gh-pages` branch and `just deploy` remain the manual publishing path.
+The GitHub Actions workflow checks pull requests and `main`. Only `main` can upload and deploy the build, and the deploy job runs only after the checks succeed. `just deploy` runs the same workflow against the remote `main`; it does not push local changes.

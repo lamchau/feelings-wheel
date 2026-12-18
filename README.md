@@ -53,6 +53,6 @@ just check
 
 ## Publishing
 
-The **Test and deploy** workflow runs unit tests, desktop and mobile Playwright tests, and the production build. Pull requests run checks without publishing. On `main`, the workflow deploys the tested build to GitHub Pages once Actions publishing is enabled.
+The **Test and deploy** workflow runs unit tests, desktop and mobile Playwright tests, and the production build. Pull requests run checks without publishing. Pushes to `main` deploy to GitHub Pages after the checks pass.
 
-To switch from branch publishing, select **GitHub Actions** under **Settings → Pages → Build and deployment → Source**, then run **Test and deploy** on `main` from the **Actions** tab. Until the switch, Pages serves `gh-pages` and `just deploy` is the manual publishing path. After the switch, rerun the workflow to redeploy.
+To redeploy the current remote `main`, run `just deploy` with the GitHub CLI authenticated. It starts the workflow; it doesn't push local changes. Use the run link to check the result, or run `just deploy-dry-run` to build and test locally without triggering GitHub Actions.
