@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { slices, wedge } from '../full-wheel.mjs';
 import en from '../locales/en.mjs';
 import { families, findPath, validateLocale } from '../wheel.mjs';
 
@@ -77,4 +78,17 @@ test('drilldown distinguishes duplicated labels and rejects invalid paths', () =
   const disgusted = findPath(['disgusted', 'disgusted.disapproving', 'disgusted.disapproving.embarrassed']).at(-1);
   assert.equal(en.feelings[sad.id][0], en.feelings[disgusted.id][0]);
   assert.notEqual(en.feelings[sad.id][1], en.feelings[disgusted.id][1]);
+});
+
+test('static families span one equal angle per middle slice', () => {
+  const roots = slices(families, undefined, undefined, (family) => family.children.length);
+  const parent = roots.find(({ node }) => node.id === 'angry');
+  assert.ok(Math.abs((parent.end - parent.start) - 2 * Math.PI * 8 / 41) < 1e-12);
+  const children = slices(parent.node.children, parent.start, parent.end);
+  assert.equal(children[0].start, parent.start);
+  assert.ok(Math.abs(children.at(-1).end - parent.end) < 1e-12);
+  for (let index = 1; index < children.length; index++) {
+    assert.equal(children[index - 1].end, children[index].start);
+  }
+  assert.match(wedge(25, 60, 0, 2 * Math.PI), /^M .* Z M .* Z$/);
 });

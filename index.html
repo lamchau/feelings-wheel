@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f7f2ea">
+    <title>Feelings Wheel</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script type="module" src="./app.mjs"></script>
+  </head>
+  <body>
+    <main class="page">
+      <header class="intro">
+        <button type="button" class="theme-switch" id="theme" role="switch" aria-checked="false" aria-labelledby="theme-label">
+          <span class="visually-hidden" id="theme-label"></span>
+          <span class="theme-track" aria-hidden="true">
+            <svg class="theme-thumb" viewBox="0 0 24 24">
+              <path d="M21 13.2A9 9 0 0 1 10.8 3 9 9 0 1 0 21 13.2Z" fill="currentColor"/>
+            </svg>
+          </span>
+        </button>
+        <div class="intro-copy">
+          <p class="eyebrow" id="eyebrow"></p>
+          <h1 id="title">Feelings Wheel</h1>
+          <p id="intro"></p>
+        </div>
+      </header>
+      <div class="panel">
+        <div class="tabs" role="tablist" aria-labelledby="title">
+          <button type="button" role="tab" id="explore-tab" aria-controls="explore" aria-selected="true"></button>
+          <button type="button" role="tab" id="overview-tab" aria-controls="overview" aria-selected="false" tabindex="-1"></button>
+        </div>
+        <section id="explore" role="tabpanel" aria-labelledby="explore-tab">
+          <div class="trail" id="trail">
+            <p id="path"></p>
+          </div>
+          <div class="readout">
+            <div class="feeling-summary" id="feeling-summary">
+              <p class="eyebrow" id="stage"></p>
+              <h2 id="step-title" tabindex="-1"></h2>
+              <p id="description"></p>
+            </div>
+            <div id="choices" class="column-browser"></div>
+            <button type="button" class="quiet" id="reset" hidden></button>
+          </div>
+        </section>
+        <section id="overview" role="tabpanel" aria-labelledby="overview-tab" hidden>
+          <div class="overview-header">
+            <p id="overview-hint"></p>
+            <button type="button" class="quiet" id="zoom" aria-pressed="false" aria-controls="image-view" aria-labelledby="zoom-label">
+              <span class="visually-hidden" id="zoom-label"></span>
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <circle cx="10.5" cy="10.5" r="6.5"/>
+                <path d="m15.1 15.1 4.9 4.9"/>
+              </svg>
+            </button>
+          </div>
+          <div id="image-view" class="image-view" role="region" aria-labelledby="overview-tab" tabindex="0">
+            <svg id="static-wheel" viewBox="-410 -410 820 820" role="img"></svg>
+          </div>
+        </section>
+      </div>
+      <footer id="credit"></footer>
+    </main>
+  </body>
+</html>
