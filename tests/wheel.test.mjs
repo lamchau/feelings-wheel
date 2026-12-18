@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { slices, wedge } from '../full-wheel.mjs';
-import en from '../locales/en.mjs';
-import { families, findPath, validateLocale } from '../wheel.mjs';
+import { slices, wedge } from '../src/full-wheel.mjs';
+import en from '../src/locales/en.mjs';
+import { families, findPath, validateLocale } from '../src/wheel.mjs';
 
 test('all labels and branches match the Calm reference clockwise from the top', () => {
   validateLocale(en, en);

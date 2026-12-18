@@ -1,11 +1,16 @@
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 
+const source = new URL('./src/', import.meta.url);
+
 export default defineConfig({
+  root: fileURLToPath(source),
   base: './',
   build: {
+    outDir: '../dist',
+    emptyOutDir: true,
     rollupOptions: {
-      input: ['index.html', 'instructions.html'].map((page) => fileURLToPath(new URL(page, import.meta.url))),
+      input: ['index.html', 'instructions.html'].map((page) => fileURLToPath(new URL(page, source))),
     },
   },
   server: {

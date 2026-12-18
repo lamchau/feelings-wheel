@@ -14,6 +14,7 @@ const files = new Map([
   ['/locales/en.mjs', ['locales/en.mjs', 'text/javascript']],
 ]);
 const port = Number(process.env.PORT ?? 4173);
+const source = new URL('../src/', import.meta.url);
 
 createServer(async (request, response) => {
   const pathname = request.url?.split('?')[0];
@@ -23,7 +24,7 @@ createServer(async (request, response) => {
   }
   const [file, type] = files.get(pathname);
   try {
-    const body = await readFile(new URL(file, import.meta.url));
+    const body = await readFile(new URL(file, source));
     response.writeHead(200, { 'Content-Type': `${type}; charset=utf-8` }).end(body);
   } catch {
     response.writeHead(500).end();
