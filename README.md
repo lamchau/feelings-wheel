@@ -53,4 +53,6 @@ just check
 
 ## Publishing
 
-`main` holds the source. GitHub Pages serves the built files from `gh-pages` in this repository. With the GitHub CLI authenticated as a maintainer, run `just deploy-dry-run` to see what would be uploaded or `just deploy` to build, test, publish, and verify the live site.
+The **Test and deploy** workflow runs unit tests, desktop and mobile Playwright tests, and the production build. Pull requests run checks without publishing. On `main`, the workflow deploys the tested build to GitHub Pages once Actions publishing is enabled.
+
+To switch from branch publishing, select **GitHub Actions** under **Settings → Pages → Build and deployment → Source**, then run **Test and deploy** on `main` from the **Actions** tab. Until the switch, Pages serves `gh-pages` and `just deploy` is the manual publishing path. After the switch, rerun the workflow to redeploy.

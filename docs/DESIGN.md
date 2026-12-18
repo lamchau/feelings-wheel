@@ -32,4 +32,6 @@ Version 1 JSON backups can be exported and merged back in. Import validates the 
 | `tests/` | Node tests for taxonomy and geometry; Playwright tests for desktop and mobile navigation, interaction, and check-ins. |
 | `docs/` | Project documentation. `docs/reference/` is ignored and keeps local source material out of Git. |
 
-Vite builds both pages from `src/` into `dist/`. Relative asset links work under the `/feelings-wheel/` GitHub Pages path. The `main` branch holds the source; `gh-pages` holds only the 2 built HTML pages, the bundled CSS and JavaScript, and `.nojekyll`. `just check` builds and tests the app. `just deploy` publishes the allowlisted files and compares them with the files served by GitHub Pages.
+Vite builds both pages from `src/` into `dist/`. Relative asset links work under the `/feelings-wheel/` GitHub Pages path. The `main` branch holds the source. `just check` builds and tests the app locally.
+
+The GitHub Actions workflow checks pull requests and `main`. Only `main` can upload and deploy the build, and the deploy job runs only after the checks succeed. Until the Pages source switches to GitHub Actions, the existing `gh-pages` branch and `just deploy` remain the manual publishing path.
